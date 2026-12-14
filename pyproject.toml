@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "blitzb64"
-version = "0.1.6"
+version = "0.1.7"
 description = "High-speed multithreaded SIMD C++ library for file_to_base64 and base64_to_file"
 readme = "README.md"
 license = "MIT"

@@ -18,7 +18,7 @@ from ._blitzb64 import (
     simd_info,
 )
 
-__version__ = "0.1.6"
+__version__ = "0.1.7"
 __all__ = [
     "file_to_base64",
     "base64_to_file",

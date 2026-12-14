@@ -2,6 +2,12 @@
 
 All notable changes to `blitzb64` are documented in this file.
 
+## [0.1.7] - 2026-12-14
+- Added `#define NOMINMAX` before `<windows.h>` for clean MSVC builds (`error C2589` fix).
+- Added macOS (`mach/mach.h` `host_statistics64` + `sysctlbyname`) memory availability detection and portable ARM64 NEON table loads.
+- Fixed `test_blitzb64.py` module path resolution when executed after `pip install` without an in-place extension.
+- Verified all 9 GitHub Actions CI builds & tests (`ubuntu-latest`, `macos-latest`, `windows-latest` across Python 3.10, 3.12, 3.14).
+
 ## [0.1.6] - 2026-12-14
 - Published open-source repository on GitHub with multi-OS GitHub Actions CI (`ubuntu-latest`, `windows-latest`, `macos-latest`) and Trusted Publisher wheel workflow.
 - Added complete PyPI project metadata (`[project.urls]`, `authors`, `maintainers`, MIT classifier, and PEP 561 `py.typed` marker).
