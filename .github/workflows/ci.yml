@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.10", "3.12", "3.14"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install build dependencies
+        run: python -m pip install --upgrade pip setuptools wheel build twine
+
+      - name: Build & install package
+        run: python -m pip install --no-build-isolation .
+
+      - name: Run unit and concurrency tests
+        run: python test_blitzb64.py
+
+      - name: Build wheel & sdist and verify metadata
+        run: |
+          python -m build --no-isolation
+          python -m twine check dist/*

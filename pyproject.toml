@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blitzb64"
+version = "0.1.6"
+description = "High-speed multithreaded SIMD C++ library for file_to_base64 and base64_to_file"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+    { name = "Sohan", email = "112119230+Sohan-2001@users.noreply.github.com" },
+]
+maintainers = [
+    { name = "Sohan", email = "112119230+Sohan-2001@users.noreply.github.com" },
+]
+keywords = ["base64", "simd", "avx2", "avx512", "file", "mmap", "fast", "cpp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Utilities",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/Sohan-2001/blitzb64"
+Repository = "https://github.com/Sohan-2001/blitzb64"
+Issues = "https://github.com/Sohan-2001/blitzb64/issues"
+Changelog = "https://github.com/Sohan-2001/blitzb64/blob/main/CHANGELOG.md"

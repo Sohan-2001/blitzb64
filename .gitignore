@@ -1,0 +1,37 @@
+# Build & Packaging Artifacts
+build/
+dist/
+wheelhouse/
+*.egg-info/
+*.egg
+
+# Compiled C++ Extensions & Caches
+*.pyd
+*.so
+*.dll
+*.dylib
+*.obj
+*.o
+*.lib
+*.exp
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual Environments & IDEs
+.venv/
+venv/
+env/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local Test / Benchmark Scratch Files
+*.b64
+*.tmp
+photo.jpg
+*.mp4
