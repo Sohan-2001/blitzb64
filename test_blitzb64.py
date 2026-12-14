@@ -1,9 +1,17 @@
 import base64
 import concurrent.futures
+import glob
 import hashlib
 import os
 import pathlib
+import sys
 import tempfile
+
+# If running from the source checkout without an in-place compiled extension,
+# avoid shadowing the pip-installed package in site-packages.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if not glob.glob(os.path.join(_HERE, "blitzb64", "_blitzb64*.pyd")) and not glob.glob(os.path.join(_HERE, "blitzb64", "_blitzb64*.so")):
+    sys.path = [p for p in sys.path if os.path.abspath(p or os.getcwd()) != _HERE]
 
 import blitzb64
 

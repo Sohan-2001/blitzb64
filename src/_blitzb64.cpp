@@ -5,7 +5,12 @@
 #include <Python.h>
 
 #if defined(_WIN32)
-  #define WIN32_LEAN_AND_MEAN
+  #ifndef WIN32_LEAN_AND_MEAN
+    #define WIN32_LEAN_AND_MEAN
+  #endif
+  #ifndef NOMINMAX
+    #define NOMINMAX
+  #endif
   #include <windows.h>
 #else
   #include <errno.h>
@@ -16,6 +21,10 @@
   #include <sys/resource.h>
   #include <sys/stat.h>
   #include <unistd.h>
+  #if defined(__APPLE__)
+    #include <mach/mach.h>
+    #include <sys/sysctl.h>
+  #endif
 #endif
 
 #if defined(__x86_64__) || defined(_M_X64) || defined(__amd64__)
@@ -220,11 +229,30 @@ static uint64_t query_available_memory_bytes() {
         }
     }
   #endif
+  #if defined(__APPLE__)
+    if (avail == 0) {
+        mach_msg_type_number_t count = HOST_VM_INFO64_COUNT;
+        vm_statistics64_data_t vmstat;
+        if (host_statistics64(mach_host_self(), HOST_VM_INFO64, (host_info64_t)&vmstat, &count) == KERN_SUCCESS) {
+            uint64_t page_sz = (uint64_t)vm_page_size;
+            avail = ((uint64_t)vmstat.free_count + (uint64_t)vmstat.inactive_count) * page_sz;
+        }
+        if (avail == 0) {
+            uint64_t memsize = 0;
+            size_t len = sizeof(memsize);
+            if (sysctlbyname("hw.memsize", &memsize, &len, nullptr, 0) == 0 && memsize > 0) {
+                avail = memsize / 2;
+            }
+        }
+    }
+  #endif
+  #if defined(_SC_AVPHYS_PAGES) && defined(_SC_PAGESIZE)
     if (avail == 0) {
         long pages = sysconf(_SC_AVPHYS_PAGES);
         long psize = sysconf(_SC_PAGESIZE);
         if (pages > 0 && psize > 0) avail = (uint64_t)pages * (uint64_t)psize;
     }
+  #endif
     struct rlimit rl;
     if (getrlimit(RLIMIT_AS, &rl) == 0 && rl.rlim_cur != RLIM_INFINITY && rl.rlim_cur > 0) {
         uint64_t cap = (uint64_t)rl.rlim_cur / 2;
@@ -450,7 +478,9 @@ static void init_cpu_features() {
             }
         }
   #else
+    #if !defined(__clang__)
         __builtin_cpu_init();
+    #endif
         g_has_ssse3      = __builtin_cpu_supports("ssse3");
         g_has_avx2       = __builtin_cpu_supports("avx2");
         g_has_avx512vbmi = __builtin_cpu_supports("avx512f")
@@ -986,12 +1016,21 @@ static bool b64_decode_avx512vbmi_strict_chunk(
 #endif // BLITZB64_X86_64
 
 #if BLITZB64_ARM64
+static inline uint8x16x4_t neon_load_u8x4(const uint8_t* p) {
+    uint8x16x4_t r;
+    r.val[0] = vld1q_u8(p);
+    r.val[1] = vld1q_u8(p + 16);
+    r.val[2] = vld1q_u8(p + 32);
+    r.val[3] = vld1q_u8(p + 48);
+    return r;
+}
+
 template <bool UrlSafe>
 static size_t b64_encode_neon_chunk(const uint8_t* BB64_RESTRICT in, size_t len, char* BB64_RESTRICT out) {
     size_t i = 0, j = 0;
     if (len >= 48) {
         const char* tbl_ptr = UrlSafe ? B64_URL_TABLE : B64_STD_TABLE;
-        uint8x16x4_t lut = vld1q_u8_x4((const uint8_t*)tbl_ptr);
+        uint8x16x4_t lut = neon_load_u8x4((const uint8_t*)tbl_ptr);
         uint8x16_t mask3f = vdupq_n_u8(0x3F);
 
         while (i + 48 <= len) {
@@ -1029,8 +1068,8 @@ static bool b64_decode_neon_strict_chunk(
     if (len >= 68) {
         init_dec_tables();
         const uint8_t* tbl = UrlSafe ? B64_DEC_URL : B64_DEC_STD;
-        uint8x16x4_t lut_lo = vld1q_u8_x4(tbl);
-        uint8x16x4_t lut_hi = vld1q_u8_x4(tbl + 64);
+        uint8x16x4_t lut_lo = neon_load_u8x4(tbl);
+        uint8x16x4_t lut_hi = neon_load_u8x4(tbl + 64);
         uint8x16_t off64 = vdupq_n_u8(64);
         uint8x16_t err_acc = vdupq_n_u8(0);
 
